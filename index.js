@@ -1,7 +1,7 @@
-// Netflix-style browse page backed by the TMDB API, with YouTube trailer
-// previews on hover. Plain JavaScript, no build step.
+// Netflix-style browse page backed by the TMDB API, with trailer previews on
+// hover. Plain JavaScript, no build step.
 
-const { tmdbApiKey, youtubeApiKey } = window.APP_CONFIG || {};
+const { tmdbApiKey } = window.APP_CONFIG || {};
 const apiEndpoint = "https://api.themoviedb.org/3";
 const imgPath = "https://image.tmdb.org/t/p/original";
 const thumbPath = "https://image.tmdb.org/t/p/w500";
@@ -10,13 +10,12 @@ const apiPaths = {
     fetchAllCategories: `${apiEndpoint}/genre/movie/list?api_key=${tmdbApiKey}`,
     fetchMoviesList: (id) => `${apiEndpoint}/discover/movie?api_key=${tmdbApiKey}&with_genres=${id}`,
     fetchTrending: `${apiEndpoint}/trending/all/day?api_key=${tmdbApiKey}&language=en-US`,
-    searchOnYoutube: (query) =>
-        `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=1` +
-        `&q=${encodeURIComponent(query + " official trailer")}&key=${youtubeApiKey}`,
+    // TMDB lists each title's trailers with their YouTube video ids, so no
+    // YouTube API key (or its 10,000-unit daily quota) is needed.
+    fetchVideos: (mediaType, id) => `${apiEndpoint}/${mediaType}/${id}/videos?api_key=${tmdbApiKey}`,
 };
 
-// Each YouTube search costs 100 of the default 10,000 daily quota units, so
-// look up each title at most once per page load.
+// Look up each title's trailer at most once per page load.
 const trailerCache = new Map();
 
 // TMDB "trending/all" mixes movies (title, release_date) and TV (name, first_air_date).
@@ -130,7 +129,7 @@ function buildMoviesSection(list, categoryName) {
         frameWrap.className = "iframe-wrap";
 
         card.append(img, frameWrap);
-        card.addEventListener("mouseenter", () => showTrailer(titleOf(item), frameWrap));
+        card.addEventListener("mouseenter", () => showTrailer(item, frameWrap));
         card.addEventListener("mouseleave", () => frameWrap.replaceChildren());
         row.append(card);
     });
@@ -139,20 +138,32 @@ function buildMoviesSection(list, categoryName) {
     document.getElementById("movies-cont").append(section);
 }
 
-async function showTrailer(movieName, container) {
-    if (!youtubeApiKey || youtubeApiKey.startsWith("PASTE_")) return;
+function pickTrailer(videos) {
+    const youtube = (videos || []).filter((v) => v.site === "YouTube");
+    const trailer =
+        youtube.find((v) => v.type === "Trailer" && v.official) ||
+        youtube.find((v) => v.type === "Trailer") ||
+        youtube.find((v) => v.type === "Teaser") ||
+        youtube[0];
+    return trailer ? trailer.key : null;
+}
 
-    if (!trailerCache.has(movieName)) {
+async function showTrailer(item, container) {
+    // "trending/all" includes TV shows; genre rows are all movies.
+    const mediaType = item.media_type === "tv" ? "tv" : "movie";
+    const cacheKey = `${mediaType}:${item.id}`;
+
+    if (!trailerCache.has(cacheKey)) {
         trailerCache.set(
-            movieName,
-            fetch(apiPaths.searchOnYoutube(movieName))
+            cacheKey,
+            fetch(apiPaths.fetchVideos(mediaType, item.id))
                 .then((res) => res.json())
-                .then((res) => res.items?.[0]?.id?.videoId ?? null)
+                .then((res) => pickTrailer(res.results))
                 .catch(() => null)
         );
     }
 
-    const videoId = await trailerCache.get(movieName);
+    const videoId = await trailerCache.get(cacheKey);
     if (!videoId || !container.isConnected || container.firstChild) return;
 
     const iframe = document.createElement("iframe");
