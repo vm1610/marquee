@@ -42,7 +42,39 @@ header.black-bg{
     align-items: center;
 }
 .header-brand{
-    max-width: 110px;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #f5b301;
+    margin-right: 10px;
+}
+.demo-banner{
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 200;
+    background: rgba(20, 20, 20, 0.92);
+    color: #ccc;
+    text-align: center;
+    padding: 6px 16px;
+    font-size: 12px;
+}
+.demo-banner a{
+    color: #f5b301;
+}
+.avatar{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 6px;
+    background: #2a6f97;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    margin-right: 22px;
 }
 .main-nav{
     list-style: none;

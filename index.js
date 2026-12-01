@@ -1,4 +1,4 @@
-// Netflix-style browse page backed by the TMDB API, with trailer previews on
+// Marquee: a streaming-style browse page backed by the TMDB API, with trailer previews on
 // hover. Plain JavaScript, no build step.
 
 const { tmdbApiKey } = window.APP_CONFIG || {};

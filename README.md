@@ -1,6 +1,6 @@
-# Netflix UI clone
+# Marquee
 
-A portfolio project that recreates the look of the Netflix browse page with plain HTML, CSS and JavaScript (no framework, no build step). Not affiliated with Netflix, Inc.
+A streaming-style movie browser built with plain HTML, CSS and JavaScript (no framework, no build step). It started as a UI clone exercise and now has its own branding.
 
 **Live demo:** https://vm1610.github.io/netflix-clone/
 
