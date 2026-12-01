@@ -2,7 +2,7 @@
 
 A streaming-style movie browser built with plain HTML, CSS and JavaScript (no framework, no build step). It started as a UI clone exercise and now has its own branding.
 
-**Live demo:** https://vm1610.github.io/netflix-clone/
+**Live demo:** https://vm1610.github.io/marquee/
 
 ## What it does
 
@@ -16,8 +16,8 @@ Text from the APIs is inserted with `textContent`, not `innerHTML`, so titles wi
 ## Run it locally
 
 ```sh
-git clone https://github.com/vm1610/netflix-clone.git
-cd netflix-clone
+git clone https://github.com/vm1610/marquee.git
+cd marquee
 python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
