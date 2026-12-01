@@ -210,3 +210,8 @@ header.black-bg{
         max-width: 100%;
     }
 }
+.error-message{
+    color: #b3b3b3;
+    text-align: center;
+    padding: 120px 16px;
+}
